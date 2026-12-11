@@ -1,0 +1,24 @@
+# Checks whether GitHub's servers (outside India) can reach the government data sources.
+# Some Indian government sites block foreign IP addresses.
+name: Source connectivity check
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/connectivity.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Runner location
+        run: curl -s --max-time 20 https://ipinfo.io/json | grep -E '"(country|region|city|org)"' || true
+      - name: data.gov.in API (demo key, 1 row)
+        run: |
+          curl -sS --max-time 60 -o out.json -w "HTTP %{http_code} in %{time_total}s\n" \
+            "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b&format=json&limit=1&filters%5Bstate.keyword%5D=Karnataka" \
+            && head -c 300 out.json || echo "FAILED to reach api.data.gov.in"
+      - name: agmarknet.gov.in
+        run: curl -sS --max-time 60 -o /dev/null -w "HTTP %{http_code}\n" https://agmarknet.gov.in/ || echo "FAILED"
+      - name: coffeeboard.gov.in
+        run: curl -sS --max-time 60 -o /dev/null -w "HTTP %{http_code}\n" https://coffeeboard.gov.in/Market_Info.aspx || echo "FAILED"

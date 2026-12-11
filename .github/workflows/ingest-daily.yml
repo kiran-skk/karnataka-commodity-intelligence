@@ -1,0 +1,45 @@
+name: Daily ingestion
+on:
+  schedule:
+    - cron: "30 4 * * *"   # 10:00 IST - Coffee Board publishes its daily report in the morning
+    - cron: "30 13 * * *"  # 19:00 IST - most mandis have reported by evening
+  workflow_dispatch:
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+    steps:
+      - name: Check secrets
+        id: gate
+        working-directory: .
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL secret is not set yet, skipping (see docs/DEPLOYMENT_ANDROID.md)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - if: steps.gate.outputs.skip != 'true'
+        run: pip install -r requirements-ingest.txt
+      - if: steps.gate.outputs.skip != 'true'
+        run: alembic upgrade head
+      - if: steps.gate.outputs.skip != 'true'
+        name: Ingest all commodities (each isolated; one failure does not stop the others)
+        run: python -m kci.ingestion.run daily

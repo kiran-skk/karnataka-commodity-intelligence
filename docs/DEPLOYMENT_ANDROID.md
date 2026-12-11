@@ -62,3 +62,24 @@ Some Indian government sites block servers outside India. The **Source connectiv
 that happens. If it does, the zero-cost fallback is an Oracle Cloud Always Free VM in the Mumbai or Hyderabad region
 running the same `python -m kci.ingestion.run daily` command from cron, or a self-hosted GitHub Actions runner there.
 Oracle asks for a card at sign-up for identity checks but does not charge for Always Free resources.
+
+## 7. India ingestion server (Oracle Cloud Always Free) — required for arecanut and cocoa
+Tested 11 Dec 2026: GitHub's servers are in the US, and data.gov.in refuses them. A free Oracle Cloud VM in Mumbai
+fetches arecanut and cocoa instead; GitHub Actions keeps fetching the Coffee Board report.
+
+1. Open **oracle.com/cloud/free** → **Start for free**. Choose **Home Region: India West (Mumbai)** (Always Free
+   resources exist only in your home region, and it cannot be changed later). A card is asked for identity
+   verification; Always Free resources are not charged. Stay on the free tier (do not upgrade to Pay As You Go).
+2. In the Oracle console (Desktop site on): ☰ → **Compute** → **Instances** → **Create instance**.
+   * Image: **Canonical Ubuntu 24.04**. Shape: **VM.Standard.E2.1.Micro** (Always Free eligible).
+   * Networking: keep defaults (a public IP is needed for outbound internet).
+   * SSH keys: choose **No SSH keys** (not needed; everything is automatic).
+   * **Show advanced options → Management → Paste cloud-init script**: paste the contents of
+     `deploy/oracle/cloud-init.sh` after replacing the two `PASTE_…` values with your Neon connection string and
+     data.gov.in key.
+   * **Create**.
+3. Within ~15 minutes the server installs itself and runs the first fetch. Check the app's **Data Health** page:
+   arecanut rows appear, and the backfill progress line starts counting. Backfill then runs nightly at 02:30 IST
+   until complete; daily fetches run at 10:00 and 19:00 IST.
+4. To change a secret later: terminate the instance and create it again with a new cloud-init script (the data is
+   in Neon, so nothing is lost).

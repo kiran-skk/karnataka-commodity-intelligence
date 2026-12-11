@@ -41,5 +41,5 @@ jobs:
       - if: steps.gate.outputs.skip != 'true'
         run: alembic upgrade head
       - if: steps.gate.outputs.skip != 'true'
-        name: Ingest all commodities (each isolated; one failure does not stop the others)
-        run: python -m kci.ingestion.run daily
+        name: Ingest Coffee Board (arecanut and cocoa run on the India server; data.gov.in blocks GitHub's US servers)
+        run: python -m kci.ingestion.run daily --only coffeeboard

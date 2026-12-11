@@ -25,11 +25,11 @@ def daily_adapters():
     from kci.ingestion.coffeeboard import CoffeeBoardAdapter
     from kci.ingestion.datagovin import AgmarknetAdapter
 
-    return [
-        lambda: AgmarknetAdapter("arecanut"),
-        lambda: CoffeeBoardAdapter(),
-        lambda: AgmarknetAdapter("cocoa"),
-    ]
+    return {
+        "arecanut": lambda: AgmarknetAdapter("arecanut"),
+        "coffeeboard": lambda: CoffeeBoardAdapter(),
+        "cocoa": lambda: AgmarknetAdapter("cocoa"),
+    }
 
 
 def run_one(factory, job_type: str, **kw) -> bool:
@@ -76,7 +76,9 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("daily")
+    d = sub.add_parser("daily")
+    d.add_argument("--only", nargs="*", choices=["arecanut", "coffeeboard", "cocoa"],
+                   help="run only these adapters (default: all)")
     b = sub.add_parser("backfill")
     b.add_argument("--commodity", default="arecanut")
     b.add_argument("--district", default=None)
@@ -86,7 +88,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "daily":
-        results = [run_one(f, "daily") for f in daily_adapters()]
+        adapters = daily_adapters()
+        names = args.only or list(adapters)
+        results = [run_one(adapters[n], "daily") for n in names]
         # Every adapter runs regardless; exit non-zero afterwards if any failed so GitHub emails you.
         return 0 if all(results) else 1
     if args.cmd == "backfill":

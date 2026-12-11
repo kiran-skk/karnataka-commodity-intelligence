@@ -1,3 +1,5 @@
+# data.gov.in blocks GitHub-hosted (US) runners, so the nightly backfill runs on the India server
+# (deploy/oracle). This manual workflow is kept for use from a self-hosted runner or if the block is lifted.
 name: Historical backfill
 on:
   workflow_dispatch:
@@ -11,8 +13,6 @@ on:
       max_pages:
         description: "Pages of 1000 rows to fetch this run (resumes next time)"
         default: "100"
-  schedule:
-    - cron: "0 21 * * *"  # 02:30 IST nightly: continues any unfinished backfill from its checkpoint
 concurrency:
   group: ingest
   cancel-in-progress: false

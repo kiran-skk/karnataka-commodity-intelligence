@@ -1,0 +1,9 @@
+# API runtime (deployed to Vercel). Keep small.
+fastapi>=0.115
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+pandas>=2.2
+numpy>=1.26
+pydantic>=2.7
+pydantic-settings>=2.3
+openpyxl>=3.1

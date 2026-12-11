@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafaf9;
+  --foreground: #262626;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+table.data { width: 100%; font-size: 13px; border-collapse: collapse; }
+table.data th { text-align: left; font-weight: 600; color: #525252; padding: 6px 8px; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
+table.data td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }

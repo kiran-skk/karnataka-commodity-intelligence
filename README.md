@@ -1,1 +1,1 @@
-# karnataka-commodity-intelligence
+# Karnataka Commodity Intelligence
